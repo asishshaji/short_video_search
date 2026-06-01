@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from langchain_core.vectorstores import VectorStoreRetriever
 
 
 class Processor(ABC):
@@ -7,5 +8,5 @@ class Processor(ABC):
         pass
 
     @abstractmethod
-    async def ask(question: str) -> list:
+    async def retriever(source: str) -> VectorStoreRetriever:
         pass

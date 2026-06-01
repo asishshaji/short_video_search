@@ -7,6 +7,7 @@ from qdrant_client.models import Distance, VectorParams
 from src.processor.processor import Processor
 from langchain_community.document_loaders import YoutubeLoader
 from langchain_core.documents import Document
+from langchain_core.vectorstores import VectorStoreRetriever
 from langchain_qdrant import QdrantVectorStore
 from qdrant_client import QdrantClient
 from loguru import logger
@@ -63,7 +64,7 @@ class TranscriptProcessor(Processor):
             f"Ingestion completed for {loader.video_id}, uploaded chunks len: {len(ids)}, ids: {ids}"
         )
 
-    async def ask(self, question: str, source: str = "") -> list:
+    def retriever(self, source: str = "") -> VectorStoreRetriever:
         filter = (
             models.Filter(
                 must=[
@@ -78,9 +79,10 @@ class TranscriptProcessor(Processor):
             if source
             else None
         )
-        docs = await self.vector_store.asearch(
-            query=question,
+        search_kwargs = {"k": 20}
+        if filter:
+            search_kwargs["filter"] = filter
+        return self.vector_store.as_retriever(
             search_type="similarity",
-            filter=filter,
+            search_kwargs=search_kwargs,
         )
-        logger.info(f"Search complete for {question}:\n\n{docs}")
