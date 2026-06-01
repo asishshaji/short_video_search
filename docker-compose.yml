@@ -6,8 +6,8 @@ services:
       - "6333:6333" # HTTP REST API and Web UI
       - "6334:6334"
     volumes:
-      - qdrant_storage:/qdrant/storage:z
-      - qdrant_config:/qdrant/config:z
+      - qdrant_storage:/qdrant/storage
+      - qdrant_config:/qdrant/config
     restart: always
 
 volumes:
